@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Konsolu - Sistem İdarəetməsi</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <button class="lang-btn" onclick="setLanguage('az')">AZ</button>
+        <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" onclick="setLanguage('ru')">RU</button>
+    </div>
+    
+    <!-- Dark Mode Toggle -->
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+        </svg>
+    </button>
+    
+    <div class="container">
+        <!-- PIN Entry Screen -->
+        <div class="pin-screen" id="pinScreen">
+            <div class="pin-card">
+                <div class="pin-header">
+                    <h1 data-lang="adminConsole">Admin Konsolu</h1>
+                    <p class="subtitle" data-lang="enterPin">PIN kodunu daxil edin</p>
+                </div>
+                
+                <form id="pinForm" class="pin-form">
+                    <div class="form-group">
+                        <label for="adminPin">PIN Kod</label>
+                        <input 
+                            type="password" 
+                            id="adminPin" 
+                            name="adminPin" 
+                            placeholder="PIN kodunu daxil edin"
+                            required
+                            autocomplete="off"
+                        >
+                        <span class="error-message" id="pinError"></span>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block" data-lang="login">
+                        Daxil Ol
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Admin Console Dashboard -->
+        <div class="admin-console" id="adminConsole" style="display: none;">
+            <header class="admin-header">
+                <div>
+                    <h1 data-lang="adminConsole">Admin Konsolu</h1>
+                    <p class="admin-subtitle" data-lang="systemControl">Sistem İdarəetməsi</p>
+                </div>
+                <button class="btn btn-secondary" onclick="location.reload()">
+                    <span data-lang="refresh">Yenilə</span>
+                </button>
+            </header>
+            
+            <!-- System Status -->
+            <div class="system-status-card">
+                <h2 data-lang="systemStatus">Sistem Statusu</h2>
+                <div class="status-indicator">
+                    <span class="status-badge" id="statusBadge">AÇIQ</span>
+                    <p id="statusText">Səsvermə aktivdir</p>
+                </div>
+            </div>
+            
+            <!-- Countdown Timer Settings -->
+            <div class="admin-section">
+                <h2 data-lang="setCountdown">Geri sayım təyin et</h2>
+                <div class="countdown-settings">
+                    <input type="datetime-local" id="countdownInput" class="form-control">
+                    <button class="btn btn-primary" onclick="setCountdownTimer()">
+                        <span data-lang="save">Saxla</span>
+                    </button>
+                </div>
+                <p class="current-countdown" id="currentCountdown"></p>
+            </div>
+            
+            <!-- Control Buttons -->
+            <div class="admin-section">
+                <h2 data-lang="systemControl">Sistem Kontrolü</h2>
+                <div class="control-buttons">
+                    <button class="btn btn-danger" onclick="resetAllVotes()">
+                        <span data-lang="resetAllVotes">Bütün səsləri sıfırla</span>
+                    </button>
+                    <button class="btn btn-warning" onclick="toggleVotingStatus()">
+                        <span data-lang="toggleVoting">Səsverməni aç/bağla</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAuditLogs()">
+                        <span data-lang="clearAuditLogs">Audit jurnallarını təmizlə</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Reset Candidate Votes -->
+            <div class="admin-section">
+                <h2 data-lang="resetCandidate">Namizədin səslərini sıfırla</h2>
+                <div class="candidate-reset">
+                    <select id="candidateResetSelect" class="form-control">
+                        <option value="">Namizəd seçin</option>
+                        <option value="candidate_1">Elçin Məmmədov</option>
+                        <option value="candidate_2">Ləman Əliyeva</option>
+                        <option value="candidate_3">Murad Quliyev</option>
+                        <option value="candidate_4">Nigər Hüseyn</option>
+                    </select>
+                    <button class="btn btn-warning" onclick="resetCandidateVotes()">
+                        <span data-lang="resetCandidate">Sıfırla</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Export Functions -->
+            <div class="admin-section">
+                <h2 data-lang="export">İxrac Funksiyaları</h2>
+                <div class="export-buttons">
+                    <button class="btn btn-primary" onclick="exportAuditLogs()">
+                        <span data-lang="exportAuditLogs">Audit jurnallarını ixrac et</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="exportSystemData()">
+                        <span data-lang="exportSystemData">Sistem məlumatlarını ixrac et</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="exportResultsPDF()">
+                        <span data-lang="exportPdf">Nəticələri PDF kimi ixrac et</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Audit Logs -->
+            <div class="admin-section">
+                <h2 data-lang="auditLogs">Audit Jurnalları</h2>
+                <div class="audit-search">
+                    <input type="text" id="auditSearch" class="form-control" placeholder="Axtar..." onkeyup="filterAuditLogs()">
+                </div>
+                <div class="audit-logs-table-container">
+                    <table class="audit-logs-table">
+                        <thead>
+                            <tr>
+                                <th data-lang="event">Hadisə</th>
+                                <th data-lang="user">İstifadəçi</th>
+                                <th data-lang="device">Cihaz</th>
+                                <th data-lang="time">Vaxt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditLogsBody">
+                            <!-- Logs will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="admin-footer">
+                <button class="btn btn-secondary" onclick="window.location.href='index.html'">
+                    <span data-lang="home">Ana Səhifə</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="lang.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Admin Console Functions
+        function initializeAdminConsole() {
+            const pinScreen = document.getElementById('pinScreen');
+            const adminConsole = document.getElementById('adminConsole');
+            const pinForm = document.getElementById('pinForm');
+            const pinInput = document.getElementById('adminPin');
+            const pinError = document.getElementById('pinError');
+
+            const isAuthenticated = sessionStorage.getItem('admin_authenticated') === 'true';
+            
+            if (isAuthenticated) {
+                showAdminConsole();
+            } else {
+                if (pinForm) {
+                    pinForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const pin = pinInput.value.trim();
+                        if (pin === ADMIN_PIN) {
+                            sessionStorage.setItem('admin_authenticated', 'true');
+                            showAdminConsole();
+                        } else {
+                            showError(pinError, 'Yanlış PIN kod');
+                            pinInput.value = '';
+                        }
+                    });
+                }
+            }
+        }
+
+        function showAdminConsole() {
+            const pinScreen = document.getElementById('pinScreen');
+            const adminConsole = document.getElementById('adminConsole');
+            if (pinScreen) pinScreen.style.display = 'none';
+            if (adminConsole) adminConsole.style.display = 'block';
+            loadSystemStatus();
+            loadAuditLogs();
+        }
+
+        function loadSystemStatus() {
+            const config = getSystemConfig();
+            const statusBadge = document.getElementById('statusBadge');
+            const statusText = document.getElementById('statusText');
+            
+            if (statusBadge) {
+                statusBadge.textContent = config.votingOpen ? 'AÇIQ' : 'BAĞLI';
+                statusBadge.className = 'status-badge ' + (config.votingOpen ? 'status-open' : 'status-closed');
+            }
+            if (statusText) {
+                statusText.textContent = config.votingOpen ? 'Səsvermə aktivdir' : 'Səsvermə bağlıdır';
+            }
+        }
+
+        function toggleVotingStatus() {
+            if (!confirm('Səsvermə statusunu dəyişdirmək istədiyinizə əminsiniz?')) return;
+            const config = getSystemConfig();
+            config.votingOpen = !config.votingOpen;
+            setSystemConfig(config);
+            addAuditLog('system', 'admin', null, { action: 'toggle_voting', status: config.votingOpen });
+            loadSystemStatus();
+        }
+
+        function setCountdownTimer() {
+            const input = document.getElementById('countdownInput');
+            if (!input || !input.value) {
+                alert('Tarix seçin');
+                return;
+            }
+            const config = getSystemConfig();
+            config.countdownEnd = new Date(input.value).toISOString();
+            setSystemConfig(config);
+            addAuditLog('system', 'admin', null, { action: 'set_countdown', end: config.countdownEnd });
+            updateCountdownTimer();
+            alert('Geri sayım təyin edildi');
+        }
+
+        function resetAllVotes() {
+            if (!confirm('BÜTÜN səsləri sıfırlamaq istədiyinizə əminsiniz? Bu əməliyyat geri qaytarıla bilməz!')) return;
+            setStorageData(STORAGE_KEYS.VOTES, {});
+            setStorageData(STORAGE_KEYS.VOTE_DETAILS, {});
+            setStorageData(STORAGE_KEYS.ENCRYPTED_VOTES, {});
+            setStorageData(STORAGE_KEYS.VOTED_VOTERS, []);
+            addAuditLog('system', 'admin', null, { action: 'reset_all_votes' });
+            alert('Bütün səslər sıfırlandı');
+        }
+
+        function resetCandidateVotes() {
+            const select = document.getElementById('candidateResetSelect');
+            if (!select || !select.value) {
+                alert('Namizəd seçin');
+                return;
+            }
+            if (!confirm('Bu namizədin səslərini sıfırlamaq istədiyinizə əminsiniz?')) return;
+            const candidateId = select.value;
+            const votes = getAllVotes();
+            votes[candidateId] = 0;
+            setStorageData(STORAGE_KEYS.VOTES, votes);
+            const voteDetails = getVoteDetails();
+            voteDetails[candidateId] = [];
+            setStorageData(STORAGE_KEYS.VOTE_DETAILS, voteDetails);
+            addAuditLog('system', 'admin', null, { action: 'reset_candidate', candidate: candidateId });
+            alert('Namizədin səsləri sıfırlandı');
+        }
+
+        function clearAuditLogs() {
+            if (!confirm('Audit jurnallarını təmizləmək istədiyinizə əminsiniz?')) return;
+            setStorageData(STORAGE_KEYS.AUDIT_LOGS, []);
+            loadAuditLogs();
+            alert('Audit jurnalları təmizləndi');
+        }
+
+        function loadAuditLogs() {
+            const logs = getAuditLogs();
+            const tbody = document.getElementById('auditLogsBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            logs.slice(-100).reverse().forEach(log => {
+                const row = document.createElement('tr');
+                const date = new Date(log.time);
+                row.innerHTML = `
+                    <td>${log.event}</td>
+                    <td>${log.user}</td>
+                    <td>${log.device ? log.device.substring(0, 20) + '...' : 'N/A'}</td>
+                    <td>${date.toLocaleString('az-AZ')}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterAuditLogs() {
+            const search = document.getElementById('auditSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#auditLogsBody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(search) ? '' : 'none';
+            });
+        }
+
+        function exportAuditLogs() {
+            const logs = getAuditLogs();
+            const csv = 'Event,User,Device,Time\n' + logs.map(log => 
+                `${log.event},${log.user},${log.device || 'N/A'},${log.time}`
+            ).join('\n');
+            downloadFile(csv, 'audit_logs.csv', 'text/csv');
+        }
+
+        function exportSystemData() {
+            const data = {
+                votes: getAllVotes(),
+                voters: getAllVoters(),
+                config: getSystemConfig(),
+                auditLogs: getAuditLogs()
+            };
+            downloadFile(JSON.stringify(data, null, 2), 'system_data.json', 'application/json');
+        }
+
+        function exportResultsPDF() {
+            window.location.href = 'results.html';
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        if (typeof initializeAdminConsole === 'function') {
+            initializeAdminConsole();
+        }
+    </script>
+</body>
+</html>
+

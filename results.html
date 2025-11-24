@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nəticələr - Admin Paneli</title>
+    <meta name="description" content="Parlament seçkiləri nəticələri">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="pin-screen" id="pinScreen">
+            <div class="pin-card">
+                <div class="pin-header">
+                    <h1>Admin Paneli</h1>
+                    <p class="subtitle">Nəticələri görmək üçün PIN daxil edin</p>
+                </div>
+                
+                <form id="pinForm" class="pin-form">
+                    <div class="form-group">
+                        <label for="adminPin">PIN Kod</label>
+                        <input 
+                            type="password" 
+                            id="adminPin" 
+                            name="adminPin" 
+                            placeholder="PIN kodunu daxil edin"
+                            required
+                            autocomplete="off"
+                        >
+                        <span class="error-message" id="pinError"></span>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Daxil Ol
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="results-dashboard" id="resultsDashboard" style="display: none;">
+            <header class="results-header">
+                <div>
+                    <h1>Seçki Nəticələri</h1>
+                    <p class="results-subtitle">Real-vaxt statistika</p>
+                </div>
+                <button class="btn btn-secondary" onclick="location.reload()">
+                    Yenilə
+                </button>
+            </header>
+            
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalVotes">0</h3>
+                        <p>Ümumi Səslər</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalVoters">0</h3>
+                        <p>İştirakçılar</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="results-content">
+                <h2 class="section-title">Namizədlərin Nəticələri</h2>
+                
+                <div class="results-list" id="resultsList">
+                </div>
+            </div>
+            
+            <div class="results-footer">
+                <button class="btn btn-secondary" onclick="window.location.href='index.html'">
+                    Ana Səhifəyə Qayıt
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+    <script>
+        if (typeof initializeResultsPage === 'function') {
+            initializeResultsPage();
+        }
+    </script>
+</body>
+</html>
+

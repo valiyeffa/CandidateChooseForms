@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parlament Seçkiləri - Səs Vermə Sistemi</title>
+  <meta name="description" content="Parlament seçkiləri üçün onlayn səs vermə sistemi" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- External Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@3/dist/fp.min.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Language Switcher -->
+  <div class="language-switcher">
+    <div class="language-switcher-extra">
+      <button class="lang-btn" onclick="setLanguage('az')" data-lang="az">
+        AZ
+      </button>
+      <button class="lang-btn" onclick="setLanguage('en')" data-lang="en">
+        EN
+      </button>
+      <button class="lang-btn" onclick="setLanguage('ru')" data-lang="ru">
+        RU
+      </button>
+    </div>
+    <div style="display: flex; flex-direction: column;">
+      <button class="emil-button">
+        <a style="text-decoration: none" href="calculator.html">Calculator Sehifesine kecid
+        </a>
+      </button>
+      <button class="emil-button">
+        <a style="text-decoration: none" href="admin-console.html">Admin Sehifesine kecid
+        </a>
+      </button>
+      <button class="emil-button">
+        <a style="text-decoration: none" href="results.html"> Nəticələr
+        </a>
+      </button>
+      <button class="emil-button">
+        <a style="text-decoration: none" href="candidate-dashboard.html"> Namizəd Sehifesine kecid
+        </a>
+      </button>
+    </div>
+  </div>
+  <div></div>
+
+  <!-- Dark Mode Toggle -->
+  <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </button>
+
+  <!-- Countdown Timer -->
+  <div class="countdown-banner" id="countdownBanner" style="display: none">
+    <span data-lang="votingDeadline"></span>:
+    <span id="countdownTimer">--:--:--</span>
+  </div>
+
+  <div class="container">
+    <div class="login-wrapper">
+      <div class="login-card">
+        <div class="login-header">
+          <h1 data-lang="voterLogin">Vətəndaş Girişi</h1>
+          <p class="subtitle">
+            Parlament Seçkiləri - Onlayn Səs Vermə Sistemi
+          </p>
+        </div>
+
+        <form id="voterForm" class="voter-form">
+          <div class="form-group">
+            <label for="voterName" data-lang="fullName">Ad, Soyad</label>
+            <input type="text" id="voterName" name="voterName" data-lang="enterFullName"
+              placeholder="Ad və soyadınızı daxil edin" required autocomplete="name" />
+            <span class="error-message" id="nameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="voterId" data-lang="finCode">Şəxsiyyət Vəsiqəsi / FIN Kod</label>
+            <input type="text" id="voterId" name="voterId" data-lang="enterFinCode" placeholder="Məs: AB12345" required
+              pattern="[A-Za-z0-9]{7}" autocomplete="off" maxlength="7" />
+            <!-- <span class="error-message" id="idError"></span> -->
+            <small class="form-hint">Format: 7 hərf</small>
+          </div>
+
+          <div class="form-group">
+            <label for="dateOfBirth" data-lang="dateOfBirth">Doğum Tarixi</label>
+            <input type="date" id="dateOfBirth" name="dateOfBirth" required max="2010-12-31" />
+            <span class="error-message" id="dobError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="region" data-lang="region">Region</label>
+            <div class="select-wrapper">
+              <select id="region" name="region" class="custom-select" required>
+                <option value="" data-lang="selectRegion">Region seçin</option>
+                <option value="baku" data-lang="baku">Bakı</option>
+                <option value="ganja" data-lang="ganja">Gəncə</option>
+                <option value="sumgayit" data-lang="sumgayit">Sumqayıt</option>
+                <option value="mingechevir" data-lang="mingechevir">Mingəçevir</option>
+                <option value="lankaran" data-lang="lankaran">Lənkəran</option>
+                <option value="shirvan" data-lang="shirvan">Şirvan</option>
+                <option value="other" data-lang="other">Digər</option>
+              </select>
+              <span class="select-arrow">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <path d="M7 10l5 5 5-5z"></path>
+                </svg>
+              </span>
+            </div>
+            <span class="error-message" id="regionError"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" data-lang="login">
+            Daxil Ol
+          </button>
+
+          <div class="alert alert-error" id="duplicateAlert" style="display: none">
+            <strong data-lang="warning">Xəbərdarlıq:</strong>
+            <span data-lang="alreadyVoted">Siz artıq səs vermisiniz.</span>
+          </div>
+
+          <div class="alert alert-error" id="deviceAlert" style="display: none">
+            <strong data-lang="warning">Xəbərdarlıq:</strong>
+            <span data-lang="deviceUsed">Bu cihazdan artıq səs verilib.</span>
+          </div>
+        </form>
+
+        <!-- QR Code Display -->
+        <div class="qr-code-container" id="qrCodeContainer" style="display: none">
+          <h3 data-lang="yourQrCode">Sizin QR kodunuz</h3>
+          <div id="qrcode"></div>
+          <p class="qr-hint" data-lang="scanQrCode">QR kodu skan edin</p>
+        </div>
+
+        <div class="login-footer">
+          <p class="info-text">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span data-lang="info">Səsiniz məxfi saxlanılır və təhlükəsizdir.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="lang.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

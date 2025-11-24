@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seçki Ehtimalı Kalkulyatoru</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+    <div class="theme-switcher">
+        <div class="language-switcher">
+            <button class="lang-btn active" data-lang="az">AZ</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="ru">RU</button>
+        </div>
+        <button id="themeToggle" aria-label="Toggle dark/light mode">
+            <i class="fas fa-moon"></i>
+            <i class="fas fa-sun" style="display: none;"></i>
+        </button>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1 data-translate="title">Seçki Ehtimalı Kalkulyatoru</h1>
+            <p data-translate="subtitle">Əsas amillər əsasında seçki şansınızı qiymətləndirin</p>
+        </header>
+
+        <div class="calculator-container">
+            <form id="electionForm">
+                <div class="form-section">
+                    <h3 data-translate="personalInfo">Şəxsi Məlumatlar</h3>
+                    <div class="form-group">
+                        <label for="name" data-translate="name">Adınız</label>
+                        <input type="text" id="name" class="form-control" data-placeholder="namePlaceholder" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="region" data-translate="region">Seçki Dairəsi</label>
+                        <select id="region" class="form-control" required>
+                            <option value="">Seçin...</option>
+                            <option value="baku" data-translate="baku">Bakı</option>
+                            <option value="ganja" data-translate="ganja">Gəncə</option>
+                            <option value="sumgait" data-translate="sumgait">Sumqayıt</option>
+                            <option value="other" data-translate="other">Digər</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 data-translate="politicalBackground">Siyasi Arxa Plan</h3>
+                    <div class="form-group">
+                        <label for="experience" data-translate="experience">Siyasi təcrübə (il)</label>
+                        <input type="range" id="experience" min="0" max="30" value="5" class="form-control">
+                        <div class="range-labels">
+                            <span data-translate="years0">0 il</span>
+                            <span data-translate="years5">5 il</span>
+                            <span data-translate="years10">10 il</span>
+                            <span data-translate="years15">15+ il</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="previousOffice" data-translate="previousOffice">Daha əvvəl dövlət vəzifəsində çalışmısınızmı?</label>
+                        <select id="previousOffice" class="form-control">
+                            <option value="none" data-translate="officeNone">Xeyr, heç vaxt</option>
+                            <option value="local" data-translate="officeLocal">Bəli, yerli səviyyədə</option>
+                            <option value="regional" data-translate="officeRegional">Bəli, regional səviyyədə</option>
+                            <option value="national" data-translate="officeNational">Bəli, milli səviyyədə</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 data-translate="campaignFactors">Seçki Kampaniyası Faktorları</h3>
+                    <div class="form-group">
+                        <label for="campaignBudget" data-translate="campaignBudget">Kampaniya büdcəsi (AZN)</label>
+                        <select id="campaignBudget" class="form-control">
+                            <option value="1000" data-translate="budget1">5,000 AZN-dən az</option>
+                            <option value="2000" data-translate="budget2">5,000 - 20,000 AZN</option>
+                            <option value="3000" data-translate="budget3">20,000 - 50,000 AZN</option>
+                            <option value="4000" data-translate="budget4">50,000 - 100,000 AZN</option>
+                            <option value="5000" data-translate="budget5">100,000+ AZN</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="teamSize" data-translate="teamSize">Kampaniya komandası</label>
+                        <select id="teamSize" class="form-control">
+                            <option value="5" data-translate="team1">1-5 nəfər</option>
+                            <option value="15" data-translate="team2">5-15 nəfər</option>
+                            <option value="30" data-translate="team3">15-30 nəfər</option>
+                            <option value="50" data-translate="team4">30-50 nəfər</option>
+                            <option value="100" data-translate="team5">50+ nəfər</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 data-translate="skills">Bacarıqlar və İctimai Rəy</h3>
+                    <div class="form-group">
+                        <label for="publicSpeaking" data-translate="publicSpeaking">İctimai nitq bacarığı</label>
+                        <input type="range" id="publicSpeaking" min="1" max="10" value="5" class="form-control">
+                        <div class="range-labels">
+                            <span data-translate="beginner">Başlanğıc</span>
+                            <span data-translate="intermediate">Orta</span>
+                            <span data-translate="expert">Peşəkar</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="socialMedia" data-translate="socialMedia">Sosial media izləyiciləri</label>
+                        <select id="socialMedia" class="form-control">
+                            <option value="5" data-translate="social1">1000-dən az izləyici</option>
+                            <option value="15" data-translate="social2">1,000 - 10,000 izləyici</option>
+                            <option value="25" data-translate="social3">10,000 - 50,000 izləyici</option>
+                            <option value="40" data-translate="social4">50,000 - 200,000 izləyici</option>
+                            <option value="50" data-translate="social5">200,000+ izləyici</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 data-translate="landscape">Siyasi Mühit</h3>
+                    <div class="form-group">
+                        <label for="partySupport" data-translate="partySupport">Partiya dəstəyi</label>
+                        <select id="partySupport" class="form-control">
+                            <option value="0" data-translate="independent">Müstəqil</option>
+                            <option value="10" data-translate="minorParty">Kiçik partiya</option>
+                            <option value="25" data-translate="midParty">Orta ölçülü partiya</option>
+                            <option value="40" data-translate="majorParty">Böyük partiya</option>
+                            <option value="60" data-translate="rulingParty">Hakim partiya</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="oppositionStrength" data-translate="oppositionStrength">Regionunuzda müxalifətin gücü</label>
+                        <select id="oppositionStrength" class="form-control">
+                            <option value="40" data-translate="veryWeak">Çox zəif</option>
+                            <option value="30" data-translate="weak">Zəif</option>
+                            <option value="20" data-translate="moderate">Orta</option>
+                            <option value="10" data-translate="strong">Güclü</option>
+                            <option value="0" data-translate="veryStrong">Çox güclü</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" id="calculateBtn" class="btn-calculate" data-translate="calculate">Hesabla</button>
+            </form>
+
+            <div class="result-container" id="resultContainer">
+                <h2 data-translate="resultTitle">Seçilmə Ehtimalınız</h2>
+                <div class="probability-score" id="probabilityScore">0%</div>
+                <div class="progress-bar">
+                    <div class="progress" id="probabilityBar"></div>
+                </div>
+                <p id="resultMessage" data-translate="resultMessage">Daxil etdiyiniz məlumatlara əsasən seçilmə ehtimalınız.</p>
+                <div id="suggestions"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="calculator.js"></script>
+</body>
+</html>

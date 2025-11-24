@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Namizəd Paneli - Səs Nəticələri</title>
+    <meta name="description" content="Namizəd üçün şəxsi səs nəticələri">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="candidate-login-screen" id="candidateLoginScreen">
+            <div class="candidate-login-card">
+                <div class="candidate-login-header">
+                    <h1>Namizəd Paneli</h1>
+                    <p class="subtitle">Öz səs nəticələrinizi görmək üçün giriş edin</p>
+                </div>
+                
+                <form id="candidateLoginForm" class="candidate-login-form">
+                    <div class="form-group">
+                        <label for="candidateSelect">Namizəd Seçin</label>
+                        <select id="candidateSelect" name="candidateSelect" required>
+                            <option value="">Namizəd seçin</option>
+                            <option value="candidate_1">Elçin Məmmədov</option>
+                            <option value="candidate_2">Ləman Əliyeva</option>
+                            <option value="candidate_3">Murad Quliyev</option>
+                            <option value="candidate_4">Nigər Hüseyn</option>
+                        </select>
+                        <span class="error-message" id="candidateSelectError"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="candidatePin">PIN Kod</label>
+                        <input 
+                            type="password" 
+                            id="candidatePin" 
+                            name="candidatePin" 
+                            placeholder="PIN kodunu daxil edin"
+                            required
+                            autocomplete="off"
+                        >
+                        <span class="error-message" id="candidatePinError"></span>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Daxil Ol
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="candidate-dashboard" id="candidateDashboard" style="display: none;">
+            <header class="candidate-dashboard-header">
+                <div>
+                    <h1 id="candidateWelcomeTitle">Salam, Namizəd</h1>
+                    <p class="candidate-dashboard-subtitle">Sizin səs nəticələriniz</p>
+                </div>
+                <button class="btn btn-secondary" onclick="location.reload() || sessionStorage.removeItem('candidate_authenticated')">
+                    Çıxış
+                </button>
+            </header>
+            
+            <div class="candidate-stats-card">
+                <div class="candidate-stat-item">
+                    <div class="candidate-stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div class="candidate-stat-content">
+                        <h3 id="candidateTotalVotes">0</h3>
+                        <p>Sizə verilən səslərin sayı</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="candidate-voters-section">
+                <h2 class="section-title">Sizə Səs Verənlər</h2>
+                
+                <div id="noVotesMessage" class="no-votes-message" style="display: none;">
+                    <div class="no-votes-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    </div>
+                    <h3>Sizə hələ səs verən yoxdur.</h3>
+                    <p>İlk səsiniz gələndə burada görünəcək.</p>
+                </div>
+                
+                <div class="voters-table-container" id="votersTableContainer" style="display: none;">
+                    <table class="voters-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ad Soyad</th>
+                                <th>Şəxsiyyət ID</th>
+                                <th>Səsvermə Vaxtı</th>
+                            </tr>
+                        </thead>
+                        <tbody id="votersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="candidate-dashboard-footer">
+                <button class="btn btn-secondary" onclick="window.location.href='index.html'">
+                    Ana Səhifəyə Qayıt
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+    <script>
+        if (typeof initializeCandidateDashboard === 'function') {
+            initializeCandidateDashboard();
+        }
+    </script>
+</body>
+</html>
+
